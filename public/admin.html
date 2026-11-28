@@ -37,9 +37,10 @@ URG={low:'Ưu tiên thấp',medium:'Ưu tiên vừa',high:'Khẩn cấp'};
 let KEY=sessionStorage.getItem('k')||'';
 let SELECTING=false,TOTAL=0;
 const show=()=>{$('#login').hidden=!!KEY;$('#app').hidden=!KEY};
+const setKey=k=>{KEY=k||'';if(KEY)sessionStorage.setItem('k',KEY);else sessionStorage.removeItem('k')};
 const showError=err=>{$('#notice').textContent=err.message||'Không thể hoàn tất yêu cầu.'};
 async function api(p,o={}){const r=await fetch('/api/'+p,{...o,headers:{'content-type':'application/json','x-admin-key':KEY}});
- if(r.status===401){KEY='';sessionStorage.removeItem('k');show();$('#err').textContent='Khóa quản trị chưa đúng hoặc chưa được cài đặt.';throw new Error('401')}
+ if(r.status===401){setKey('');show();$('#err').textContent='Khóa quản trị chưa đúng hoặc chưa được cài đặt.';throw new Error('401')}
  const d=await r.json();if(!r.ok)throw new Error(d.error||'Yêu cầu không thành công.');return d}
 function updateSelection(){
  const checks=[...document.querySelectorAll('#list .pick-check')],selected=checks.filter(c=>c.checked).length;
@@ -111,9 +112,27 @@ $('#deleteSelected').onclick=()=>{
  if(ids.length)deleteFeedbacks({ids},`Xóa vĩnh viễn ${ids.length} đánh giá đã chọn? Không thể hoàn tác.`);
 };
 $('#deleteAll').onclick=()=>deleteFeedbacks({all:true},`Xóa vĩnh viễn toàn bộ ${TOTAL} đánh giá? Không thể hoàn tác.`);
-$('#go').onclick=()=>{KEY=$('#key').value.trim();sessionStorage.setItem('k',KEY);$('#err').textContent='';show();load().catch(showError)};
-$('#out').onclick=()=>{KEY='';sessionStorage.removeItem('k');show()};
-$('#seed').onclick=async()=>{$('#seed').disabled=true;try{await api('seed',{method:'POST'});await load()}catch(err){showError(err)}finally{$('#seed').disabled=false}};
+async function login(){
+ const candidate=$('#key').value.trim();
+ if(!candidate){$('#err').textContent='Vui lòng nhập khóa quản trị.';return}
+ $('#err').textContent='';$('#go').disabled=true;
+ try{
+  KEY=candidate;
+  await api('stats');
+  setKey(candidate);
+  $('#key').value='';
+  show();
+  await load();
+ }catch(err){
+  setKey('');
+  show();
+  if(err.message!=='401')$('#err').textContent=err.message||'Không thể đăng nhập.';
+ }finally{$('#go').disabled=false}
+}
+$('#go').onclick=login;
+$('#key').onkeydown=e=>{if(e.key==='Enter')login()};
+$('#out').onclick=()=>{setKey('');$('#err').textContent='';$('#key').value='';show()};
+if($('#seed'))$('#seed').onclick=async()=>{$('#seed').disabled=true;try{await api('seed',{method:'POST'});await load()}catch(err){showError(err)}finally{$('#seed').disabled=false}};
 $('#fs').onchange=$('#fst').onchange=()=>load().catch(showError);
 show();if(KEY)load().catch(showError);
 </script></body></html>
