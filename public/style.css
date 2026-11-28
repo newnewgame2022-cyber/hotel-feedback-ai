@@ -44,7 +44,7 @@ button:disabled{opacity:.5;cursor:wait}
 .trend-panel{grid-column:1/-1;min-width:0}
 .trend-caption{margin:-6px 0 12px;font-size:14px}
 .trend-scroll{min-width:0;overflow-x:auto}
-.trend-chart{display:grid;grid-template-columns:repeat(14,minmax(32px,1fr));gap:12px;height:250px;min-width:650px;padding:12px 8px 0;box-sizing:border-box}
+.trend-chart{display:grid;grid-template-columns:repeat(14,minmax(32px,1fr));gap:12px;height:250px;min-width:650px;padding:24px 8px 0;box-sizing:border-box}
 .trend-day{display:grid;grid-template-rows:1fr 24px;min-width:0;text-align:center}
 .trend-plot{position:relative;display:flex;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(to top,transparent 0 calc(20% - 1px),#e8eef0 calc(20% - 1px) 20%)}
 .trend-bar{display:block;width:min(34px,70%);height:var(--bar-height);min-height:2px;background:var(--sea);border-radius:4px 4px 0 0}
