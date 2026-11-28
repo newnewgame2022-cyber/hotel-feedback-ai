@@ -13,7 +13,7 @@
   <div class="grid">
    <div class="panel"><h3>Cảm xúc khách hàng</h3><div id="sent"></div><h3 style="margin-top:22px">Phân bố số sao</h3><div id="rat"></div></div>
    <div class="panel"><h3>Chất lượng theo bộ phận</h3><p class="mut" style="margin:0 0 8px;font-size:14px">Xanh: nhận xét tốt. Đỏ: nhận xét chưa tốt.</p><div id="asp"></div></div>
-   <div class="panel"><h3>Điểm trung bình 14 ngày gần nhất (thang 5 điểm)</h3><div class="cols" id="trend"></div></div>
+   <div class="panel trend-panel"><h3>Điểm trung bình 14 ngày gần nhất</h3><p class="mut trend-caption">Thang điểm 0–5 · rê chuột lên cột để xem số phản hồi</p><div class="trend-scroll"><div class="trend-chart" id="trend"></div></div></div>
   </div>
   <div class="toolbar"><h3>Phản hồi gần đây</h3><span class="sp"></span>
    <select id="fs" aria-label="Lọc cảm xúc"><option value="">Mọi cảm xúc</option><option value="positive">Tích cực</option><option value="neutral">Trung tính</option><option value="negative">Tiêu cực</option></select>
@@ -63,7 +63,7 @@ async function load(){
  $('#rat').innerHTML=[5,4,3,2,1].map(k=>bar(k+' sao',s.ratings[k]||0,n,'neu')).join('');
  const ak=Object.keys(s.aspects),mx=Math.max(1,...ak.map(k=>s.aspects[k].positive+s.aspects[k].negative));
  $('#asp').innerHTML=ak.length?ak.map(k=>{const a=s.aspects[k];return `<div class=row><span>${CAT[k]||k}</span><div class=track><i class=pos style="width:${a.positive*100/mx}%"></i><i class=neg style="width:${a.negative*100/mx}%"></i></div><b>${a.positive}/${a.negative}</b></div>`}).join(''):'<p class=mut>Chưa có dữ liệu. Chọn “Nạp dữ liệu mẫu” để xem thử.</p>';
- $('#trend').innerHTML=s.trend.map(t=>`<div title="${t.d}: ${t.a.toFixed(1)} điểm/5 (${t.n} phản hồi)" style="height:${t.a*20}%"><small>${t.d.slice(5)}</small></div>`).join('');
+ $('#trend').innerHTML=s.trend.map(t=>{const height=Math.max(0,Math.min(100,t.a*20));return `<div class="trend-day" title="${t.d}: ${t.a.toFixed(1)}/5 (${t.n} phản hồi)"><div class="trend-plot"><span class="trend-value" style="--bar-height:${height}%">${t.a.toFixed(1)}</span><i class="trend-bar" style="--bar-height:${height}%"></i></div><small>${t.d.slice(8,10)}/${t.d.slice(5,7)}</small></div>`}).join('');
  $('#list').innerHTML=l.items.length?l.items.map(f=>{const as=JSON.parse(f.aspects||'{}');return `<article class="item ${f.sentiment}" data-id="${f.id}">
  <label class=pick><input class=pick-check type=checkbox aria-label="Chọn đánh giá của ${esc(f.guest_name)}"></label>
  <div><b>${esc(f.guest_name)}</b> <span class=mut>${f.room?'Phòng '+esc(f.room)+', ':''}${esc(f.created_at)}</span> <span class=gold>${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span></div>
