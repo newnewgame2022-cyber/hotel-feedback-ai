@@ -58,7 +58,7 @@ function rules(text) {
   return { score, aspects, danger, urgency: danger ? 'high' : score < -0.3 ? 'medium' : 'low', summary: text.slice(0, 90) };
 }
 
-// ---------- Phân tích bằng AI (Workers AI, Llama 3.1 8B) ----------
+// ---------- Phân tích bằng AI (Workers AI, Llama 3.3 70B) ----------
 const SYS = `You analyze hotel guest reviews written in Vietnamese or English. Reply with ONLY one JSON object, no other text:
 {"sentiment":"positive|neutral|negative","score":<number -1..1>,"aspects":{"<aspect>":"positive|neutral|negative"},"urgency":"low|medium|high","summary":"<max 20 words, in Vietnamese>"}
 Allowed aspect keys: cleanliness, staff, food, facilities, location, price, checkin, noise. Only include aspects the guest actually mentions.
