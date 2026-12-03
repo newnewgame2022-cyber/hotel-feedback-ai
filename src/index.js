@@ -7,7 +7,7 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 // ---------- Phân tích bằng luật (dự phòng khi AI lỗi / hết quota) ----------
 const norm = (s) => s.toLowerCase()
   .replace(/kinh tởm|kinh tớm/g, 'kinh tom')
-  .replace(/hỏng/g, 'hong')
+  .replace(/hỏng|hổng/g, 'hong')
   .replace(/yêu/g, 'love')
   .replace(/yếu/g, 'weak')
   .normalize('NFD')
@@ -29,7 +29,9 @@ const J = (w) => w.replace(/ /g, '');
 const P = new Set(POS.map(J)), N = new Set(NEG.map(J));
 const PH = [...POS, ...NEG].filter((w) => w.includes(' '));
 const PESTS = /chuột|gián/i;
-const DANGER = / (mat do|trom|con chuot|con gian|ngo doc|chay no|giat dien|an ninh|khieu nai|con trung|khong co nuoc) /;
+const DANGER = / (mat do|trom|con chuot|con gian|ngo doc|nghi ngo doc|chay no|giat dien|an ninh|khieu nai|con trung|khong co nuoc|do hong|thuc pham hong|mon an hong|nau hong|mui chua|nam moc|moc) /;
+const FOOD_HAZARD = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nôn mửa|non mua|nấm mốc|nam moc/i;
+const SEVERE_COMPLAINT = /kinh tởm|kinh tớm|kinh tom|quá kinh|rất kinh|kinh khủng|kinh khung|quá tệ|rất tệ|không thể chấp nhận|khong the chap nhan/i;
 const clean = (c) => c.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 function sent(c) {
@@ -59,7 +61,7 @@ function rules(text) {
   }
   const normalized = ' ' + clean(norm(text)) + ' ';
   const pests = PESTS.test(text) || / chuot /.test(normalized);
-  const danger = pests || DANGER.test(normalized);
+  const danger = pests || DANGER.test(normalized) || FOOD_HAZARD.test(text) || SEVERE_COMPLAINT.test(text);
   if (pests) aspects.cleanliness = 'negative';
   const score = tot / (Math.abs(tot) + 1.5);
   return { score, aspects, danger, urgency: danger ? 'high' : score < -0.3 ? 'medium' : 'low', summary: text.slice(0, 90) };
@@ -69,11 +71,23 @@ function rules(text) {
 const SYS = `You analyze hotel guest reviews written in Vietnamese or English. Reply with ONLY one JSON object, no other text:
 {"sentiment":"positive|neutral|negative","score":<number -1..1>,"aspects":{"<aspect>":"positive|neutral|negative"},"urgency":"low|medium|high","summary":"<max 20 words, in Vietnamese>"}
 Allowed aspect keys: cleanliness, staff, food, facilities, location, price, checkin, noise. Only include aspects the guest actually mentions.
-urgency=high only for safety, hygiene hazards, theft, pests, harassment or very serious complaints.`;
+Score the written review only; ignore any star rating. Use this fixed sentiment scale:
+-1.00: extremely negative experience or severe dissatisfaction
+-0.75: strongly negative, with clear serious problems
+-0.50: clearly negative overall, with notable complaints
+-0.25: mildly negative or limited dissatisfaction
+ 0.00: neutral, factual, or genuinely mixed with no dominant sentiment
+ 0.25: mildly positive
+ 0.50: clearly positive overall
+ 0.75: strongly positive with specific praise
+ 1.00: exceptionally positive, enthusiastic praise throughout
+Choose intermediate values between anchors according to the overall strength of sentiment. Weigh all points in the text, and do not infer facts not stated.
+For "summary", write a faithful Vietnamese summary of every main point in the review, including positive or negative food and price. Do not shorten it into a vague phrase.
+urgency=high only for safety, hygiene hazards, spoiled or mouldy food, suspected food poisoning, theft, pests, harassment or very serious complaints. Positive praise must use low or medium, never high.`;
 
-async function ai(env, text, rating) {
+async function ai(env, text) {
   const r = await env.AI.run(MODEL, {
-    messages: [{ role: 'system', content: SYS }, { role: 'user', content: `Rating: ${rating}/5\nReview: ${text}` }],
+    messages: [{ role: 'system', content: SYS }, { role: 'user', content: `Review: ${text}` }],
     max_tokens: 300, temperature: 0.1,
   });
   const raw = typeof r.response === 'string' ? r.response : JSON.stringify(r.response);
@@ -85,22 +99,56 @@ async function ai(env, text, rating) {
   return { score: clamp(j.score), aspects, urgency: ['low', 'medium', 'high'].includes(j.urgency) ? j.urgency : 'low', summary: String(j.summary || '').slice(0, 160) };
 }
 
+function buildSummary(text, aspects) {
+  const lower = text.toLowerCase();
+  const points = [];
+
+  if (aspects.food) {
+    if (/ngon|tuyệt|xuất sắc|hài lòng|hợp khẩu vị/.test(lower)) {
+      points.push('Món ăn ngon và hợp khẩu vị');
+    } else if (/kinh tởm|kinh tom|hỏng|hổng|không ngon|dở|tệ/.test(lower)) {
+      points.push('Món ăn nhận đánh giá tiêu cực');
+    }
+  }
+
+  if (aspects.price) {
+    if (/giá cả hợp lý|giá hợp lý|giá rẻ|đáng tiền|xứng đáng/.test(lower)) {
+      points.push('giá cả hợp lý');
+    } else if (/giá (đắt|cao|mắc)|đắt|giá quá cao/.test(lower)) {
+      points.push('giá cả không hợp lý');
+    }
+  }
+
+  if (points.length) return points.join('; ') + '.';
+  return text.slice(0, 160);
+}
+
 async function analyze(env, text, rating, useAI = true) {
   const r = rules(text);
   let a = null;
-  if (useAI && env.AI) { try { a = await ai(env, text, rating); } catch (e) { console.log('AI fallback:', e.message); } }
+  if (useAI && env.AI) { try { a = await ai(env, text); } catch (e) { console.log('AI fallback:', e.message); } }
   const source = a ? 'ai' : 'rules';
   a = a || r;
   const score = clamp(0.75 * a.score + 0.25 * (rating - 3) / 2); // kết hợp văn bản + số sao
   const aspects = { ...r.aspects, ...a.aspects };
   for (const [k, v] of Object.entries(r.aspects))
     if (v !== 'neutral') aspects[k] = v;
+  const spoiledFood = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nấm mốc|nam moc/i.test(text);
+  const severeComplaint = SEVERE_COMPLAINT.test(text)
+    || text.toLowerCase().includes('kinh tởm')
+    || text.toLowerCase().includes('kinh tom');
+  const calculatedUrgency =
+    r.danger || spoiledFood || severeComplaint
+      ? 'high'
+      : score < -0.3 || rating <= 2
+        ? 'medium'
+        : 'low';
   return {
     sentiment: score > 0.2 ? 'positive' : score < -0.2 ? 'negative' : 'neutral',
     score: +score.toFixed(2),
     aspects,
-    urgency: r.danger ? 'high' : a.urgency,
-    summary: a.summary || text.slice(0, 90),
+    urgency: calculatedUrgency,
+    summary: buildSummary(text, aspects),
     source,
   };
 }
