@@ -5,9 +5,16 @@ const clamp = (x) => Math.max(-1, Math.min(1, x));
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
 // ---------- Phân tích bằng luật (dự phòng khi AI lỗi / hết quota) ----------
-const norm = (s) => s.toLowerCase().replace(/yêu/g, 'love').replace(/yếu/g, 'weak').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const norm = (s) => s.toLowerCase()
+  .replace(/kinh tởm|kinh tớm/g, 'kinh tom')
+  .replace(/hỏng/g, 'hong')
+  .replace(/yêu/g, 'love')
+  .replace(/yếu/g, 'weak')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/đ/g, 'd');
 const KW = {
-  cleanliness: 've sinh,sach,ban,khan,ga giuong,nha tam,mui,con gian,con chuot,phong tam',
+  cleanliness: 've sinh,sach,ban,khan,ga giuong,nha tam,mui hoi,mui chua,con gian,con chuot,phong tam',
   staff: 'nhan vien,le tan,phuc vu,thai do,nhiet tinh,than thien,quan ly',
   food: 'an sang,buffet,nha hang,mon an,do an,bua,nau',
   facilities: 'wifi,internet,ho boi,dieu hoa,may lanh,thang may,gym,nuoc nong,tivi,tien nghi',
@@ -17,7 +24,7 @@ const KW = {
   noise: 'on,on ao,tieng on,an ninh,mat do,trom',
 };
 const POS = 'tot,tuyet,dep,sach,than thien,nhiet tinh,ngon,thoai mai,hai long,yen tinh,chuyen nghiep,xuat sac,rong rai,thom,tien loi,nhanh,chu dao,tuyet voi,love'.split(',');
-const NEG = 'te,ban,hoi,on,on ao,cham,kem,that vong,mac,hong,cu,xuong cap,nhat,thieu,weak,chua duoc ve sinh lam ky,chua duoc ve sinh ky,ve sinh khong ky,khong duoc ve sinh'.split(',');
+const NEG = 'te,ban,hoi,on,on ao,cham,kem,that vong,mac,hong,cu,xuong cap,nhat,thieu,kinh tom,weak,chua duoc ve sinh lam ky,chua duoc ve sinh ky,ve sinh khong ky,khong duoc ve sinh'.split(',');
 const J = (w) => w.replace(/ /g, '');
 const P = new Set(POS.map(J)), N = new Set(NEG.map(J));
 const PH = [...POS, ...NEG].filter((w) => w.includes(' '));
