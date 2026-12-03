@@ -8,6 +8,8 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const norm = (s) => s.toLowerCase()
   .replace(/kinh tởm|kinh tớm/g, 'kinh tom')
   .replace(/hỏng|hổng/g, 'hong')
+  .replace(/ổn định|ổn/g, 'ondinh')
+  .replace(/ồn/g, 'onnoise')
   .replace(/yêu/g, 'love')
   .replace(/yếu/g, 'weak')
   .normalize('NFD')
@@ -21,10 +23,10 @@ const KW = {
   location: 'vi tri,gan,xa,trung tam,bai bien,di chuyen',
   price: 'gia,gia ca,mac,re,doi gia,xung dang',
   checkin: 'check in,check-in,nhan phong,tra phong,thu tuc,cho doi',
-  noise: 'on,on ao,tieng on,an ninh,mat do,trom',
+  noise: 'onnoise,tieng onnoise,an ninh,mat do,trom',
 };
 const POS = 'tot,tuyet,dep,sach,than thien,nhiet tinh,ngon,thoai mai,hai long,yen tinh,chuyen nghiep,xuat sac,rong rai,thom,tien loi,nhanh,chu dao,tuyet voi,love'.split(',');
-const NEG = 'te,ban,hoi,on,on ao,cham,kem,that vong,mac,hong,cu,xuong cap,nhat,thieu,kinh tom,weak,chua duoc ve sinh lam ky,chua duoc ve sinh ky,ve sinh khong ky,khong duoc ve sinh'.split(',');
+const NEG = 'te,ban,hoi,onnoise,cham,kem,that vong,mac,hong,cu,xuong cap,nhat,thieu,kinh tom,weak,chua duoc ve sinh lam ky,chua duoc ve sinh ky,ve sinh khong ky,khong duoc ve sinh'.split(',');
 const J = (w) => w.replace(/ /g, '');
 const P = new Set(POS.map(J)), N = new Set(NEG.map(J));
 const PH = [...POS, ...NEG].filter((w) => w.includes(' '));
@@ -32,6 +34,10 @@ const PESTS = /chuột|gián/i;
 const DANGER = / (mat do|trom|con chuot|con gian|ngo doc|nghi ngo doc|chay no|giat dien|an ninh|khieu nai|con trung|khong co nuoc|do hong|thuc pham hong|mon an hong|nau hong|mui chua|nam moc|moc) /;
 const FOOD_HAZARD = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nôn mửa|non mua|nấm mốc|nam moc/i;
 const SEVERE_COMPLAINT = /kinh tởm|kinh tớm|kinh tom|quá kinh|rất kinh|kinh khủng|kinh khung|quá tệ|rất tệ|không thể chấp nhận|khong the chap nhan/i;
+const isSevereComplaint = (text) => SEVERE_COMPLAINT.test(
+  text.replace(/(?:không|chưa)\s+(?:(?:quá|rất)\s+)?(?:tệ|kinh tởm|kinh tớm|kinh khủng)/gi, ''),
+);
+const NOISE_TERMS = ['ồn', 'tiếng động', 'âm thanh', 'yên tĩnh', 'an ninh', 'mất trộm', 'trộm', 'bảo vệ', 'mất an toàn'];
 const clean = (c) => c.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 function sent(c) {
@@ -61,7 +67,7 @@ function rules(text) {
   }
   const normalized = ' ' + clean(norm(text)) + ' ';
   const pests = PESTS.test(text) || / chuot /.test(normalized);
-  const danger = pests || DANGER.test(normalized) || FOOD_HAZARD.test(text) || SEVERE_COMPLAINT.test(text);
+  const danger = pests || DANGER.test(normalized) || FOOD_HAZARD.test(text) || isSevereComplaint(text);
   if (pests) aspects.cleanliness = 'negative';
   const score = tot / (Math.abs(tot) + 1.5);
   return { score, aspects, danger, urgency: danger ? 'high' : score < -0.3 ? 'medium' : 'low', summary: text.slice(0, 90) };
@@ -133,10 +139,9 @@ async function analyze(env, text, rating, useAI = true) {
   const aspects = { ...r.aspects, ...a.aspects };
   for (const [k, v] of Object.entries(r.aspects))
     if (v !== 'neutral') aspects[k] = v;
+  if (!NOISE_TERMS.some((term) => text.toLowerCase().includes(term))) delete aspects.noise;
   const spoiledFood = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nấm mốc|nam moc/i.test(text);
-  const severeComplaint = SEVERE_COMPLAINT.test(text)
-    || text.toLowerCase().includes('kinh tởm')
-    || text.toLowerCase().includes('kinh tom');
+  const severeComplaint = isSevereComplaint(text);
   const calculatedUrgency =
     r.danger || spoiledFood || severeComplaint
       ? 'high'
@@ -170,10 +175,10 @@ async function suggest(env, f) {
 
 // ---------- Database ----------
 const insert = (env, n, room, rating, comment, a, offset = '0 days') =>
-  env.DB.prepare("INSERT INTO feedbacks(guest_name,room,rating,comment,sentiment,score,aspects,urgency,summary,source,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,datetime('now',?))")
+  env.DB.prepare("INSERT INTO feedbacks(guest_name,room,rating,comment,sentiment,score,aspects,urgency,summary,source,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%f+07:00','now','+7 hours',?))")
     .bind(n, room, rating, comment, a.sentiment, a.score, JSON.stringify(a.aspects), a.urgency, a.summary, a.source, offset).run();
 const insertStatement = (env, n, room, rating, comment, a) =>
-  env.DB.prepare("INSERT INTO feedbacks(guest_name,room,rating,comment,sentiment,score,aspects,urgency,summary,source) VALUES(?,?,?,?,?,?,?,?,?,?)")
+  env.DB.prepare("INSERT INTO feedbacks(guest_name,room,rating,comment,sentiment,score,aspects,urgency,summary,source,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%f+07:00','now','+7 hours'))")
     .bind(n, room, rating, comment, a.sentiment, a.score, JSON.stringify(a.aspects), a.urgency, a.summary, a.source);
 const makeAccessToken = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -229,7 +234,7 @@ export default {
         const [t, rt, tr, as] = await env.DB.batch([
           env.DB.prepare("SELECT COUNT(*) total, AVG(rating) avg, SUM(sentiment='positive') positive, SUM(sentiment='neutral') neutral, SUM(sentiment='negative') negative, SUM(urgency='high' AND status!='resolved') urgent FROM feedbacks"),
           env.DB.prepare('SELECT rating, COUNT(*) n FROM feedbacks GROUP BY rating'),
-          env.DB.prepare('SELECT d, a, n FROM (SELECT date(created_at) d, AVG(rating) a, COUNT(*) n FROM feedbacks GROUP BY d ORDER BY d DESC LIMIT 14) ORDER BY d'),
+          env.DB.prepare("SELECT d, a, n FROM (SELECT date(created_at,'+7 hours') d, AVG(rating) a, COUNT(*) n FROM feedbacks GROUP BY d ORDER BY d DESC LIMIT 14) ORDER BY d"),
           env.DB.prepare('SELECT aspects FROM feedbacks ORDER BY id DESC LIMIT 1000'),
         ]);
         const x = t.results[0], aspects = {};

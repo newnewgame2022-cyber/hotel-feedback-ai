@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS feedbacks (
   source TEXT DEFAULT 'rules',
   status TEXT DEFAULT 'new',
   reply TEXT DEFAULT '',
-  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%f+07:00', 'now', '+7 hours'))
 );
 CREATE INDEX IF NOT EXISTS idx_fb_created ON feedbacks(created_at);
 CREATE TABLE IF NOT EXISTS feedback_access (
