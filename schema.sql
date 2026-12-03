@@ -19,3 +19,5 @@ CREATE TABLE IF NOT EXISTS feedback_access (
   feedback_id INTEGER PRIMARY KEY REFERENCES feedbacks(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE
 );
+
+npx wrangler d1 export <hotel-feedback> --remote --output=./schema.sql --no-data
