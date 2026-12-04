@@ -120,6 +120,16 @@ button:disabled{opacity:.5;cursor:wait}
 #home-page .room-link{display:inline-flex;justify-content:space-between;gap:20px;align-items:center;color:var(--home-ink);font-size:11px;font-weight:700;transition:color .2s}
 #home-page .room-info .room-link{width:100%;margin-top:5px}
 #home-page .room-link span{color:var(--home-gold)}
+#home-page .amenities-section{background:#fff}
+#home-page .amenity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:35px}
+#home-page .amenity-card{min-width:0;background:#f5f4ef}
+#home-page .amenity-card>img{display:block;width:100%;height:280px;object-fit:cover}
+#home-page .amenity-copy{padding:24px 26px 26px}
+#home-page .amenity-copy .home-eyebrow{margin-bottom:10px;font-size:10px}
+#home-page .amenity-copy h3{font-size:24px;font-weight:500}
+#home-page .amenity-copy>p:not(.home-eyebrow){min-height:44px;margin:10px 0 17px;color:var(--home-muted);font-size:12px;line-height:1.8}
+#home-page .amenity-copy>a{display:inline-flex;gap:14px;align-items:center;font-size:11px;font-weight:700}
+#home-page .amenity-copy>a span{color:var(--home-gold)}
 #home-page .experience-section{min-height:380px;display:grid;grid-template-columns:1fr 1fr;background:#f1f0eb}
 #home-page .experience-image{min-height:380px;background:url("/pic.jpg") center/cover no-repeat}
 #home-page .experience-copy{align-self:center;max-width:560px;padding:55px 11%}
@@ -153,6 +163,11 @@ button:disabled{opacity:.5;cursor:wait}
 #home-page .thanks-actions{display:flex;flex-wrap:wrap;gap:10px}
 #home-page .thanks .button-link,#home-page .thanks button{border-radius:0;font-size:11px}
 #home-page .thanks button.ghost{color:var(--home-ink)}
+#home-page .contact-strip{min-height:90px;padding:20px 7.2%;display:flex;justify-content:center;align-items:center;gap:clamp(24px,7vw,100px);background:var(--home-ink);color:#fff}
+#home-page .contact-strip>a{display:flex;align-items:center;gap:12px;font-size:12px}
+#home-page .contact-strip>a span{color:#bdc9c8;font-size:10px}
+#home-page .contact-strip>a strong{font-weight:600}
+#home-page .contact-label{color:#d8b274;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 #home-page .home-footer{min-height:96px;padding:22px 7.2%;display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid #e9e7e0;background:#fffdf9}
 #home-page .home-footer .brand img{width:38px;height:38px}
 #home-page .home-footer .brand{font-size:17px}
@@ -162,6 +177,7 @@ button:disabled{opacity:.5;cursor:wait}
 @media(max-width:900px){
   #home-page .home-header{padding:0 5%}
   #home-page .home-nav{gap:20px}
+  #home-page .header-cta{display:none}
   #home-page .home-section{padding:78px 5%}
   #home-page .room-grid{gap:15px}
   #home-page .room-image{height:220px}
@@ -169,16 +185,17 @@ button:disabled{opacity:.5;cursor:wait}
   #home-page .room-details{gap:10px}
   #home-page .review-section{gap:5%}
   #home-page .review-card{padding:28px}
+  #home-page .contact-strip{padding-right:5%;padding-left:5%}
 }
 @media(max-width:680px){
   #home-page .home-header{height:72px;gap:12px}
   #home-page .brand{gap:6px;font-size:17px}
   #home-page .brand img{width:38px;height:38px}
   #home-page .brand small{font-size:7px}
-  #home-page .home-nav{gap:12px}
+  #home-page .home-nav{flex:1;justify-content:flex-start;gap:16px;overflow-x:auto;scrollbar-width:none}
+  #home-page .home-nav::-webkit-scrollbar{display:none}
+  #home-page .home-nav a{flex:0 0 auto}
   #home-page .home-nav a{font-size:10px}
-  #home-page .header-cta{padding:10px;font-size:10px}
-  #home-page .header-cta span{margin-left:3px}
   #home-page .home-hero{min-height:520px;padding:80px 7%}
   #home-page .hero-note{right:7%;font-size:9px}
   #home-page .home-section{padding:68px 7%}
@@ -188,18 +205,23 @@ button:disabled{opacity:.5;cursor:wait}
   #home-page .room-image{height:280px}
   #home-page .room-info{padding:20px}
   #home-page .room-info>p{min-height:0}
+  #home-page .amenity-grid{grid-template-columns:1fr;gap:18px}
+  #home-page .amenity-card>img{height:250px}
   #home-page .experience-section{grid-template-columns:1fr}
   #home-page .experience-image{min-height:280px}
   #home-page .experience-copy{padding:48px 7%}
   #home-page .review-section{grid-template-columns:1fr;gap:30px}
   #home-page .review-card{padding:25px 20px}
+  #home-page .contact-strip{padding:20px 7%;flex-wrap:wrap;justify-content:flex-start;gap:15px 26px}
+  #home-page .contact-label{flex-basis:100%}
+  #home-page .contact-strip>a{gap:8px;font-size:11px}
+  #home-page .contact-strip>a span{font-size:9px}
   #home-page .home-footer{padding:20px 7%;flex-wrap:wrap}
 }
 @media(max-width:420px){
   #home-page .home-header{padding:0 4%}
-  #home-page .home-nav{gap:9px}
+  #home-page .home-nav{gap:13px}
   #home-page .home-nav a{font-size:9px}
-  #home-page .header-cta{display:none}
   #home-page .brand{font-size:15px}
   #home-page .brand img{width:32px;height:32px}
   #home-page .brand small{font-size:6px}
