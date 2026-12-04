@@ -13,7 +13,7 @@ button.ghost{background:transparent;color:inherit;border:1px solid currentColor}
 button:disabled{opacity:.5;cursor:wait}
 .button-link{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:6px}
 .split{display:grid;grid-template-columns:5fr 6fr;min-height:100vh}
-.side{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(8,28,47,.26) 0%,rgba(8,28,47,.48) 45%,rgba(8,28,47,.96) 100%),url("/pic.jpg") center/cover no-repeat;background-color:var(--ink);color:#e9f1f4;padding:48px 48px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.side{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(8,28,47,.26) 0%,rgba(8,28,47,.48) 45%,rgba(8,28,47,.96) 100%),url("/nen.jpg") center/cover no-repeat;background-color:var(--ink);color:#e9f1f4;padding:48px 48px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
 .side::before{content:"";position:absolute;width:360px;height:360px;right:-210px;top:-180px;border:1px solid rgba(201,162,75,.24);border-radius:50%;box-shadow:0 0 0 58px rgba(201,162,75,.035),0 0 0 116px rgba(201,162,75,.025)}
 .side::after{content:"";position:absolute;width:220px;height:220px;left:-155px;bottom:-125px;border:1px solid rgba(233,241,244,.08);border-radius:50%}
 .side-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
@@ -86,7 +86,7 @@ button:disabled{opacity:.5;cursor:wait}
 #home-page .header-cta{padding:13px 18px;border:1px solid #d6d9d3;transition:background .2s,color .2s}
 #home-page .header-cta:hover{background:var(--home-ink);color:#fff}
 #home-page .header-cta span{margin-left:10px;color:var(--home-gold)}
-#home-page .home-hero{position:relative;min-height:600px;padding:100px 10%;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,33,45,.76),rgba(8,33,45,.32) 58%,rgba(8,33,45,.06)),url("/pic.jpg") center 48%/cover no-repeat;color:#fff}
+#home-page .home-hero{position:relative;min-height:600px;padding:100px 10%;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,33,45,.76),rgba(8,33,45,.32) 58%,rgba(8,33,45,.06)),url("/nen.jpg") center 48%/cover no-repeat;color:#fff}
 #home-page .hero-copy{max-width:680px}
 #home-page .home-eyebrow{margin:0 0 17px;color:var(--home-gold);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 #home-page .home-hero h1{font-size:clamp(42px,6vw,72px);line-height:1.18;font-weight:500;letter-spacing:-.045em}
@@ -131,7 +131,7 @@ button:disabled{opacity:.5;cursor:wait}
 #home-page .amenity-copy>a{display:inline-flex;gap:14px;align-items:center;font-size:11px;font-weight:700}
 #home-page .amenity-copy>a span{color:var(--home-gold)}
 #home-page .experience-section{min-height:380px;display:grid;grid-template-columns:1fr 1fr;background:#f1f0eb}
-#home-page .experience-image{min-height:380px;background:url("/pic.jpg") center/cover no-repeat}
+#home-page .experience-image{min-height:380px;background:url("/nen.jpg") center/cover no-repeat}
 #home-page .experience-copy{align-self:center;max-width:560px;padding:55px 11%}
 #home-page .experience-copy h2{font-size:clamp(30px,3.8vw,44px);font-weight:500;letter-spacing:-.04em}
 #home-page .experience-copy>p:not(.home-eyebrow){margin:18px 0 23px;color:var(--home-muted);font-size:13px;line-height:1.9}
