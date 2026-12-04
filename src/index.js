@@ -33,6 +33,7 @@ const PH = [...POS, ...NEG].filter((w) => w.includes(' '));
 const PESTS = /chuột|gián/i;
 const DANGER = / (mat do|trom|con chuot|con gian|ngo doc|nghi ngo doc|chay no|giat dien|an ninh|khieu nai|con trung|khong co nuoc|do hong|thuc pham hong|mon an hong|nau hong|mui chua|nam moc|moc) /;
 const FOOD_HAZARD = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nôn mửa|non mua|nấm mốc|nam moc/i;
+const CLEANLINESS_HAZARD = /(?:phòng|phòng tắm|nhà tắm).{0,50}(?:quá dơ|rất dơ|quá bẩn|rất bẩn|bẩn nghiêm trọng|dơ nghiêm trọng|mùi hôi lạ|mùi hôi)|(?:mùi hôi lạ|mùi hôi).{0,50}(?:phòng|phòng tắm|nhà tắm)/i;
 const SEVERE_COMPLAINT = /kinh tởm|kinh tớm|kinh tom|quá kinh|rất kinh|kinh khủng|kinh khung|quá tệ|rất tệ|không thể chấp nhận|khong the chap nhan/i;
 const isSevereComplaint = (text) => SEVERE_COMPLAINT.test(
   text.replace(/(?:không|chưa)\s+(?:(?:quá|rất)\s+)?(?:tệ|kinh tởm|kinh tớm|kinh khủng)/gi, ''),
@@ -67,7 +68,7 @@ function rules(text) {
   }
   const normalized = ' ' + clean(norm(text)) + ' ';
   const pests = PESTS.test(text) || / chuot /.test(normalized);
-  const danger = pests || DANGER.test(normalized) || FOOD_HAZARD.test(text) || isSevereComplaint(text);
+  const danger = pests || DANGER.test(normalized) || FOOD_HAZARD.test(text) || CLEANLINESS_HAZARD.test(text) || isSevereComplaint(text);
   if (pests) aspects.cleanliness = 'negative';
   const score = tot / (Math.abs(tot) + 1.5);
   return { score, aspects, danger, urgency: danger ? 'high' : score < -0.3 ? 'medium' : 'low', summary: text.slice(0, 90) };
@@ -89,7 +90,7 @@ Score the written review only; ignore any star rating. Use this fixed sentiment 
  1.00: exceptionally positive, enthusiastic praise throughout
 Choose intermediate values between anchors according to the overall strength of sentiment. Weigh all points in the text, and do not infer facts not stated.
 For "summary", write a faithful Vietnamese summary of every main point in the review, including positive or negative food and price. Do not shorten it into a vague phrase.
-urgency=high only for safety, hygiene hazards, spoiled or mouldy food, suspected food poisoning, theft, pests, harassment or very serious complaints. Positive praise must use low or medium, never high.`;
+urgency=high only for safety, hygiene hazards (for example a very dirty room with a foul or unusual smell), spoiled or mouldy food, suspected food poisoning, theft, pests, harassment or very serious complaints. Positive praise must use low or medium, never high.`;
 
 async function ai(env, text) {
   const r = await env.AI.run(MODEL, {
@@ -141,9 +142,10 @@ async function analyze(env, text, rating, useAI = true) {
     if (v !== 'neutral') aspects[k] = v;
   if (!NOISE_TERMS.some((term) => text.toLowerCase().includes(term))) delete aspects.noise;
   const spoiledFood = /(?:đồ|đổ|do).{0,12}(?:hỏng|hổng|hong)|(?:thực phẩm|thuc pham|món ăn|mon an).{0,12}(?:hỏng|hổng|hong)|ngộ độc|ngo doc|nấm mốc|nam moc/i.test(text);
+  const cleanlinessHazard = CLEANLINESS_HAZARD.test(text);
   const severeComplaint = isSevereComplaint(text);
   const calculatedUrgency =
-    r.danger || spoiledFood || severeComplaint
+    r.danger || spoiledFood || cleanlinessHazard || severeComplaint
       ? 'high'
       : score < -0.3 || rating <= 2
         ? 'medium'
@@ -162,7 +164,7 @@ async function suggest(env, f) {
   if (!env.AI) throw new Error('Workers AI chưa được cấu hình.');
   const r = await env.AI.run(MODEL, {
     messages: [
-      { role: 'system', content: 'Bạn là quản lý chăm sóc khách hàng của khách sạn. Soạn phản hồi bằng tiếng Việt tự nhiên, lịch sự, khoảng 70-100 từ. Cá nhân hóa bằng cách nhắc đúng ít nhất một chi tiết cụ thể khách đã nêu; không dùng câu trả lời khuôn mẫu chung chung và không chép nguyên văn đánh giá. Với đánh giá chưa tốt, xin lỗi phù hợp và đề xuất bước xử lý dựa trên nội dung, không khẳng định việc gì đã được thực hiện. Với đánh giá tốt, cảm ơn về trải nghiệm cụ thể. Không bịa thông tin, ưu đãi, chi phí hay cam kết. Chỉ trả về nội dung thư.' },
+      { role: 'system', content: 'Bạn là quản lý chăm sóc khách hàng của khách sạn. Soạn phản hồi bằng tiếng Việt tự nhiên, lịch sự, khoảng 70-100 từ. Xưng là “Chúng tôi” hoặc “Khách sạn”, không xưng “Tôi thay mặt khách sạn”. Cá nhân hóa bằng cách nhắc đúng ít nhất một chi tiết cụ thể khách đã nêu; không dùng câu trả lời khuôn mẫu chung chung và không chép nguyên văn đánh giá. Với đánh giá chưa tốt, xin lỗi phù hợp và đề xuất bước xử lý dựa trên nội dung, không khẳng định việc gì đã được thực hiện. Với đánh giá tốt, cảm ơn về trải nghiệm cụ thể. Không bịa thông tin, ưu đãi, chi phí hay cam kết. Chỉ trả về nội dung thư.' },
       { role: 'user', content: `Tên khách: ${f.guest_name}\nĐiểm đánh giá: ${f.rating}/5\nNội dung khách chia sẻ:\n${f.comment}` },
     ],
     max_tokens: 300,
