@@ -71,3 +71,138 @@ button:disabled{opacity:.5;cursor:wait}
 .reply-card{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.reply-card h2{font-size:26px}.reply-card blockquote{margin:12px 0 0;padding:16px;border-left:4px solid var(--sea);background:var(--bg);white-space:pre-wrap}
 @media(max-width:600px){.lookup{margin:5vh auto;padding:16px}.lookup .panel{padding:22px}}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* PT86 guest homepage */
+#home-page{--home-ink:#173b48;--home-muted:#718188;--home-gold:#c39b60;--home-paper:#fffdf9;background:#fffdf9;color:var(--home-ink);font-family:'Be Vietnam Pro',system-ui,sans-serif}
+#home-page a{color:inherit;text-decoration:none}
+#home-page .home-header{height:88px;padding:0 7.2%;display:flex;align-items:center;justify-content:space-between;gap:28px;background:#fffdf9}
+#home-page .brand{display:inline-flex;align-items:center;gap:10px;color:var(--home-ink);font-size:21px;font-weight:700;letter-spacing:.08em;line-height:1}
+#home-page .brand img{width:46px;height:46px;object-fit:contain}
+#home-page .brand small{display:block;margin-top:6px;color:var(--home-muted);font-size:8px;font-weight:600;letter-spacing:.2em}
+#home-page .home-nav{display:flex;align-items:center;gap:38px}
+#home-page .home-nav a,#home-page .header-cta{font-size:13px;font-weight:600}
+#home-page .home-nav a{color:#536a71;transition:color .2s}
+#home-page .home-nav a:hover,#home-page .room-link:hover,#home-page .lookup-link:hover{color:var(--home-gold)}
+#home-page .header-cta{padding:13px 18px;border:1px solid #d6d9d3;transition:background .2s,color .2s}
+#home-page .header-cta:hover{background:var(--home-ink);color:#fff}
+#home-page .header-cta span{margin-left:10px;color:var(--home-gold)}
+#home-page .home-hero{position:relative;min-height:600px;padding:100px 10%;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,33,45,.76),rgba(8,33,45,.32) 58%,rgba(8,33,45,.06)),url("/pic.jpg") center 48%/cover no-repeat;color:#fff}
+#home-page .hero-copy{max-width:680px}
+#home-page .home-eyebrow{margin:0 0 17px;color:var(--home-gold);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+#home-page .home-hero h1{font-size:clamp(42px,6vw,72px);line-height:1.18;font-weight:500;letter-spacing:-.045em}
+#home-page .home-hero h1 em,#home-page .experience-copy h2 em{font-family:Georgia,serif;font-weight:400}
+#home-page .hero-copy>p:not(.home-eyebrow){max-width:480px;margin:22px 0 30px;color:#e4ebeb;font-size:15px;line-height:1.9}
+#home-page .hero-button{display:inline-flex;align-items:center;gap:25px;padding:14px 19px;background:#fffdf9;color:var(--home-ink);font-size:12px;font-weight:700}
+#home-page .hero-button span{color:var(--home-gold)}
+#home-page .hero-note{position:absolute;right:8%;bottom:32px;display:flex;gap:18px;align-items:center;color:#fff;font-size:11px;letter-spacing:.08em}
+#home-page .hero-note span:first-child{color:var(--home-gold)}
+#home-page .home-section{padding:100px max(7.2%,calc((100% - 1220px)/2))}
+#home-page .section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:36px}
+#home-page .section-heading h2,#home-page .review-intro h2{font-size:clamp(32px,4vw,47px);font-weight:500;letter-spacing:-.045em}
+#home-page .section-heading>p{max-width:390px;margin:0 0 5px;color:var(--home-muted);font-size:13px;line-height:1.9}
+#home-page .room-filters{display:flex;gap:24px;margin:36px 0 23px;border-bottom:1px solid #e6e5df}
+#home-page .filter-button{position:relative;padding:0 0 12px;border:0;border-radius:0;background:transparent;color:#899396;font-size:12px;font-weight:600}
+#home-page .filter-button.active{color:var(--home-ink)}
+#home-page .filter-button.active::after{position:absolute;right:0;bottom:-1px;left:0;height:2px;background:var(--home-gold);content:""}
+#home-page .room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+#home-page .room-card{min-width:0;background:#fff}
+#home-page .room-card[hidden]{display:none}
+#home-page .room-image{position:relative;display:block;height:260px;overflow:hidden;background:#e8e7e0}
+#home-page .room-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+#home-page .room-image:hover img{transform:scale(1.04)}
+#home-page .room-tag{position:absolute;top:15px;left:15px;padding:7px 10px;background:rgba(255,253,249,.95);color:var(--home-ink);font-size:10px;font-weight:600}
+#home-page .room-info{padding:21px 20px 19px;border:1px solid #eeece6;border-top:0}
+#home-page .room-title{display:flex;justify-content:space-between;align-items:center}
+#home-page .room-title h3{font-size:19px;font-weight:600}
+#home-page .room-title span{color:#a6aaa6;font-size:11px}
+#home-page .room-info>p{min-height:48px;margin:12px 0;color:var(--home-muted);font-size:12px;line-height:1.8}
+#home-page .room-details{display:flex;gap:20px;padding:13px 0;border-top:1px solid #eeece6;color:#677a7f;font-size:10px}
+#home-page .room-link{display:inline-flex;justify-content:space-between;gap:20px;align-items:center;color:var(--home-ink);font-size:11px;font-weight:700;transition:color .2s}
+#home-page .room-info .room-link{width:100%;margin-top:5px}
+#home-page .room-link span{color:var(--home-gold)}
+#home-page .experience-section{min-height:380px;display:grid;grid-template-columns:1fr 1fr;background:#f1f0eb}
+#home-page .experience-image{min-height:380px;background:url("/pic.jpg") center/cover no-repeat}
+#home-page .experience-copy{align-self:center;max-width:560px;padding:55px 11%}
+#home-page .experience-copy h2{font-size:clamp(30px,3.8vw,44px);font-weight:500;letter-spacing:-.04em}
+#home-page .experience-copy>p:not(.home-eyebrow){margin:18px 0 23px;color:var(--home-muted);font-size:13px;line-height:1.9}
+#home-page .review-section{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;align-items:center;background:#f9f8f4}
+#home-page .review-intro h2{line-height:1.25}
+#home-page .review-intro>p:not(.home-eyebrow){max-width:380px;margin:19px 0;color:var(--home-muted);font-size:13px;line-height:1.9}
+#home-page .review-promise{margin:25px 0;color:#586e73;font-size:11px}
+#home-page .review-promise span{margin-right:8px;color:var(--home-gold)}
+#home-page .lookup-link{display:inline-flex;gap:9px;color:var(--home-ink);font-size:11px;font-weight:600}
+#home-page .lookup-link span{color:var(--home-gold)}
+#home-page .review-card{padding:35px 38px;background:#fff;box-shadow:0 16px 55px rgba(31,53,55,.07)}
+#home-page .feedback-form h3,#home-page .thanks h3{font-size:25px;font-weight:600}
+#home-page .feedback-form>.mut{margin:7px 0 15px;font-size:12px}
+#home-page .feedback-form label.f{margin:17px 0 7px;font-size:12px}
+#home-page .feedback-form input,#home-page .feedback-form textarea{border-color:#e4e6e1;border-radius:2px;font-size:12px}
+#home-page .feedback-form input{padding:10px 12px}
+#home-page .feedback-form textarea{min-height:112px;padding:11px 12px}
+#home-page .feedback-form .stars{gap:4px}
+#home-page .feedback-form .stars label{font-size:36px}
+#home-page .feedback-form .two{gap:13px}
+#home-page .review-submit{margin:20px 0 0}
+#home-page .review-submit button{display:inline-flex;gap:22px;align-items:center;border-radius:0;background:var(--home-ink);font-size:12px}
+#home-page .review-submit button span{color:#d8b274}
+#home-page .feedback-form .msg{font-size:12px}
+#home-page .thanks{padding:15px 0}
+#home-page .thanks-mark{display:grid;width:44px;height:44px;margin-bottom:20px;place-items:center;border-radius:50%;background:#edf4ef;color:#397551;font-size:22px}
+#home-page .thanks h3{font-size:28px}
+#home-page .thanks>p{color:var(--home-muted);font-size:13px;line-height:1.8}
+#home-page .thanks-actions{display:flex;flex-wrap:wrap;gap:10px}
+#home-page .thanks .button-link,#home-page .thanks button{border-radius:0;font-size:11px}
+#home-page .thanks button.ghost{color:var(--home-ink)}
+#home-page .home-footer{min-height:96px;padding:22px 7.2%;display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid #e9e7e0;background:#fffdf9}
+#home-page .home-footer .brand img{width:38px;height:38px}
+#home-page .home-footer .brand{font-size:17px}
+#home-page .home-footer .brand small{font-size:7px}
+#home-page .home-footer>span,#home-page .home-footer>a:last-child{color:var(--home-muted);font-size:10px}
+#home-page .home-footer>a:last-child:hover{color:var(--home-gold)}
+@media(max-width:900px){
+  #home-page .home-header{padding:0 5%}
+  #home-page .home-nav{gap:20px}
+  #home-page .home-section{padding:78px 5%}
+  #home-page .room-grid{gap:15px}
+  #home-page .room-image{height:220px}
+  #home-page .room-info{padding:17px 14px}
+  #home-page .room-details{gap:10px}
+  #home-page .review-section{gap:5%}
+  #home-page .review-card{padding:28px}
+}
+@media(max-width:680px){
+  #home-page .home-header{height:72px;gap:12px}
+  #home-page .brand{gap:6px;font-size:17px}
+  #home-page .brand img{width:38px;height:38px}
+  #home-page .brand small{font-size:7px}
+  #home-page .home-nav{gap:12px}
+  #home-page .home-nav a{font-size:10px}
+  #home-page .header-cta{padding:10px;font-size:10px}
+  #home-page .header-cta span{margin-left:3px}
+  #home-page .home-hero{min-height:520px;padding:80px 7%}
+  #home-page .hero-note{right:7%;font-size:9px}
+  #home-page .home-section{padding:68px 7%}
+  #home-page .section-heading{display:block}
+  #home-page .section-heading>p{margin-top:15px}
+  #home-page .room-grid{grid-template-columns:1fr}
+  #home-page .room-image{height:280px}
+  #home-page .room-info{padding:20px}
+  #home-page .room-info>p{min-height:0}
+  #home-page .experience-section{grid-template-columns:1fr}
+  #home-page .experience-image{min-height:280px}
+  #home-page .experience-copy{padding:48px 7%}
+  #home-page .review-section{grid-template-columns:1fr;gap:30px}
+  #home-page .review-card{padding:25px 20px}
+  #home-page .home-footer{padding:20px 7%;flex-wrap:wrap}
+}
+@media(max-width:420px){
+  #home-page .home-header{padding:0 4%}
+  #home-page .home-nav{gap:9px}
+  #home-page .home-nav a{font-size:9px}
+  #home-page .header-cta{display:none}
+  #home-page .brand{font-size:15px}
+  #home-page .brand img{width:32px;height:32px}
+  #home-page .brand small{font-size:6px}
+  #home-page .feedback-form .two{grid-template-columns:1fr}
+  #home-page .home-footer>span{display:none}
+}

@@ -1,44 +1,163 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chia sẻ trải nghiệm lưu trú</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css"></head>
-<body><div class="split">
-<section class="side">
-  <div class="side-top">
-    <img class="hotel-mark" src="/logo.png" alt="Logo khách sạn PT86">
-    <h2>Khách sạn PT86</h2>
-  </div>
-  <div class="side-copy">
-    <span class="eyebrow">Trải nghiệm lưu trú</span>
-    <h1>Kỳ nghỉ của bạn thế nào?</h1>
-  </div>
-</section>
-<main class="pane">
-  <form id="f">
-    <h2>Đánh giá của bạn</h2>
-    <p class="mut">Chỉ mất khoảng một phút.</p>
-    <label class="f">Mức độ hài lòng</label>
-    <div class="stars" role="radiogroup" aria-label="Số sao">
-      <input type="radio" name="r" id="s5" value="5"><label for="s5" title="5 sao">★</label>
-      <input type="radio" name="r" id="s4" value="4"><label for="s4" title="4 sao">★</label>
-      <input type="radio" name="r" id="s3" value="3"><label for="s3" title="3 sao">★</label>
-      <input type="radio" name="r" id="s2" value="2"><label for="s2" title="2 sao">★</label>
-      <input type="radio" name="r" id="s1" value="1"><label for="s1" title="1 sao">★</label>
-    </div>
-    <label class="f" for="c">Bạn muốn chia sẻ điều gì?</label>
-    <textarea id="c" maxlength="2000" placeholder="Phòng ốc, nhân viên, bữa sáng, tiện nghi, giá cả…" required></textarea>
-    <div class="two">
-      <div><label class="f" for="n">Tên (không bắt buộc)</label><input id="n" maxlength="80" autocomplete="name"></div>
-      <div><label class="f" for="rm">Số phòng</label><input id="rm" maxlength="10"></div>
-    </div>
-    <p style="margin-top:22px"><button id="b">Gửi đánh giá</button></p>
-    <p class="msg err" id="m" role="alert"></p>
-  </form>
-  <div class="thanks" id="t" hidden><h2>Cảm ơn bạn đã chia sẻ.</h2><p>Đánh giá đã được ghi nhận. Hãy lưu liên kết riêng bên dưới để xem phản hồi sau này. Đừng chia sẻ liên kết này với người khác.</p><p><a class="button-link" id="track" href="/lookup">Theo dõi phản hồi</a> <button class="ghost" id="copy" type="button">Sao chép liên kết</button></p><button class="ghost" onclick="location.reload()">Gửi đánh giá khác</button></div>
-</main></div>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#153a4a">
+  <title>PT86 Hotel | Nghỉ dưỡng bên biển</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="home-page">
+  <header class="home-header">
+    <a class="brand" href="#" aria-label="PT86 Hotel - Trang chủ">
+      <img src="/logo.png" alt="">
+      <span>PT86 <small>HOTEL & RESORT</small></span>
+    </a>
+    <nav class="home-nav" aria-label="Điều hướng chính">
+      <a href="#rooms">Phòng nghỉ</a>
+      <a href="#experience">Trải nghiệm</a>
+      <a href="#review">Đánh giá</a>
+    </nav>
+    <a class="header-cta" href="#rooms">Khám phá phòng <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="home-eyebrow">Chạm vào bình yên</p>
+        <h1 id="hero-title">Kỳ nghỉ của bạn,<br><em>theo cách thật riêng.</em></h1>
+        <p>Thức dậy cùng gió biển, tận hưởng không gian thư thái và lưu giữ những khoảnh khắc đáng nhớ tại PT86.</p>
+        <a class="hero-button" href="#rooms">Khám phá phòng nghỉ <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-note"><span>01 — 03</span><span>Không gian nghỉ dưỡng bên biển</span></div>
+    </section>
+
+    <section class="rooms-section home-section" id="rooms" aria-labelledby="rooms-title">
+      <div class="section-heading">
+        <div>
+          <p class="home-eyebrow">Không gian nghỉ ngơi</p>
+          <h2 id="rooms-title">Phòng nghỉ &amp; Suite</h2>
+        </div>
+        <p>Mỗi căn phòng là một khoảng lặng dịu dàng, được chuẩn bị để bạn tận hưởng trọn vẹn kỳ nghỉ.</p>
+      </div>
+      <div class="room-filters" role="group" aria-label="Lọc loại phòng">
+        <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+        <button class="filter-button" type="button" data-filter="deluxe" aria-pressed="false">Phòng Deluxe</button>
+        <button class="filter-button" type="button" data-filter="suite" aria-pressed="false">Suite</button>
+      </div>
+      <div class="room-grid">
+        <article class="room-card" data-category="deluxe">
+          <a class="room-image" href="#review" aria-label="Tìm hiểu phòng Superior">
+            <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1100&q=85" alt="Phòng nghỉ sáng thoáng với giường đôi">
+            <span class="room-tag">Được yêu thích</span>
+          </a>
+          <div class="room-info">
+            <div class="room-title"><h3>Superior Room</h3><span>01</span></div>
+            <p>Không gian ấm cúng, thiết kế thanh lịch cho những ngày nghỉ thật nhẹ nhàng.</p>
+            <div class="room-details"><span>◷ &nbsp;25 m²</span><span>♧ &nbsp;Tối đa 2 khách</span></div>
+            <a class="room-link" href="#review">Tìm hiểu thêm <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="room-card" data-category="deluxe">
+          <a class="room-image" href="#review" aria-label="Tìm hiểu phòng Deluxe">
+            <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1100&q=85" alt="Phòng Deluxe với nội thất gỗ ấm áp">
+            <span class="room-tag">Nội thất tinh tế</span>
+          </a>
+          <div class="room-info">
+            <div class="room-title"><h3>Deluxe Room</h3><span>02</span></div>
+            <p>Thư giãn trong căn phòng rộng rãi với tiện nghi chu đáo và gam màu trang nhã.</p>
+            <div class="room-details"><span>◷ &nbsp;30 m²</span><span>♧ &nbsp;Tối đa 2 khách</span></div>
+            <a class="room-link" href="#review">Tìm hiểu thêm <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="room-card" data-category="suite">
+          <a class="room-image" href="#review" aria-label="Tìm hiểu phòng Suite">
+            <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1100&q=85" alt="Suite rộng rãi với khu vực tiếp khách riêng">
+            <span class="room-tag">Rộng rãi &amp; riêng tư</span>
+          </a>
+          <div class="room-info">
+            <div class="room-title"><h3>Ocean Suite</h3><span>03</span></div>
+            <p>Thêm không gian để nghỉ ngơi, trò chuyện và tận hưởng kỳ nghỉ theo nhịp riêng.</p>
+            <div class="room-details"><span>◷ &nbsp;45 m²</span><span>♧ &nbsp;Tối đa 3 khách</span></div>
+            <a class="room-link" href="#review">Tìm hiểu thêm <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="experience-section" id="experience">
+      <div class="experience-image" role="img" aria-label="Bờ biển xanh và hàng dừa"></div>
+      <div class="experience-copy">
+        <p class="home-eyebrow">Một kỳ nghỉ trọn vẹn</p>
+        <h2>Chậm lại một chút.<br><em>Tận hưởng nhiều hơn.</em></h2>
+        <p>Từ buổi sáng thong thả đến những phút giây bên biển, PT86 mong mỗi khoảnh khắc của bạn đều thật dễ chịu.</p>
+        <a class="room-link" href="#review">Chia sẻ trải nghiệm <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="review-section home-section" id="review" aria-labelledby="review-title">
+      <div class="review-intro">
+        <p class="home-eyebrow">Lời nhắn từ bạn</p>
+        <h2 id="review-title">Kỳ nghỉ của bạn<br>thế nào?</h2>
+        <p>Mỗi chia sẻ giúp chúng tôi chăm chút hơn cho những vị khách tiếp theo. Hãy kể cho PT86 nghe về trải nghiệm của bạn.</p>
+        <div class="review-promise"><span aria-hidden="true">✳</span> Chỉ mất khoảng một phút để gửi đánh giá.</div>
+        <a class="lookup-link" href="/lookup">Đã gửi đánh giá? Theo dõi phản hồi <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="review-card">
+        <form id="f" class="feedback-form">
+          <h3>Đánh giá của bạn</h3>
+          <p class="mut">Chia sẻ cảm nhận chân thật về kỳ nghỉ nhé.</p>
+          <label class="f">Mức độ hài lòng</label>
+          <div class="stars" role="radiogroup" aria-label="Số sao">
+            <input type="radio" name="r" id="s5" value="5"><label for="s5" title="5 sao">★</label>
+            <input type="radio" name="r" id="s4" value="4"><label for="s4" title="4 sao">★</label>
+            <input type="radio" name="r" id="s3" value="3"><label for="s3" title="3 sao">★</label>
+            <input type="radio" name="r" id="s2" value="2"><label for="s2" title="2 sao">★</label>
+            <input type="radio" name="r" id="s1" value="1"><label for="s1" title="1 sao">★</label>
+          </div>
+          <label class="f" for="c">Bạn muốn chia sẻ điều gì?</label>
+          <textarea id="c" maxlength="2000" placeholder="Phòng ốc, nhân viên, bữa sáng, tiện nghi…" required></textarea>
+          <div class="two">
+            <div><label class="f" for="n">Tên (không bắt buộc)</label><input id="n" maxlength="80" autocomplete="name"></div>
+            <div><label class="f" for="rm">Số phòng</label><input id="rm" maxlength="10" inputmode="numeric"></div>
+          </div>
+          <p class="review-submit"><button id="b" type="submit">Gửi đánh giá <span aria-hidden="true">→</span></button></p>
+          <p class="msg err" id="m" role="alert"></p>
+        </form>
+        <div class="thanks" id="t" hidden>
+          <span class="thanks-mark" aria-hidden="true">✓</span>
+          <h3>Cảm ơn bạn đã chia sẻ.</h3>
+          <p>Đánh giá đã được ghi nhận. Hãy lưu liên kết riêng bên dưới để xem phản hồi sau này. Đừng chia sẻ liên kết này với người khác.</p>
+          <p class="thanks-actions"><a class="button-link" id="track" href="/lookup">Theo dõi phản hồi</a><button class="ghost" id="copy" type="button">Sao chép liên kết</button></p>
+          <button class="ghost" type="button" onclick="location.reload()">Gửi đánh giá khác</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="home-footer">
+    <a class="brand" href="#" aria-label="PT86 Hotel - Về đầu trang">
+      <img src="/logo.png" alt="">
+      <span>PT86 <small>HOTEL & RESORT</small></span>
+    </a>
+    <span>Hẹn gặp bạn trong kỳ nghỉ tiếp theo.</span>
+    <a href="#hero-title">Về đầu trang ↑</a>
+  </footer>
+</div>
 <script>
 const $=s=>document.querySelector(s);
+document.querySelectorAll('.filter-button').forEach(button=>button.addEventListener('click',()=>{
+  const filter=button.dataset.filter;
+  document.querySelectorAll('.filter-button').forEach(item=>{
+    const active=item===button;
+    item.classList.toggle('active',active);
+    item.setAttribute('aria-pressed',String(active));
+  });
+  document.querySelectorAll('.room-card').forEach(card=>{
+    card.hidden=filter!=='all'&&card.dataset.category!==filter;
+  });
+}));
 $('#f').onsubmit=async e=>{e.preventDefault();$('#m').textContent='';
  const r=document.querySelector('input[name=r]:checked');
  if(!r){$('#m').textContent='Hãy chọn số sao trước khi gửi.';return}
@@ -47,6 +166,8 @@ $('#f').onsubmit=async e=>{e.preventDefault();$('#m').textContent='';
   const d=await x.json();if(!x.ok)throw new Error(d.error||'Gửi không thành công');
   $('#track').href='/lookup?token='+encodeURIComponent(d.token);
   $('#f').hidden=true;$('#t').hidden=false}
- catch(err){$('#m').textContent=err.message+' Hãy thử lại.';$('#b').disabled=false;$('#b').textContent='Gửi đánh giá'}};
+ catch(err){$('#m').textContent=err.message+' Hãy thử lại.';$('#b').disabled=false;$('#b').innerHTML='Gửi đánh giá <span aria-hidden="true">→</span>'}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(new URL($('#track').href,location.href).href);$('#copy').textContent='Đã sao chép'}catch{$('#m').textContent='Không thể sao chép tự động. Hãy mở liên kết theo dõi rồi lưu trang đó.'}};
-</script></body></html>
+</script>
+</body>
+</html>
